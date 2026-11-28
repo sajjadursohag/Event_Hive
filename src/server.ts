@@ -1,9 +1,11 @@
-import { createServer } from "http";
+import express from "express";
+const app = express();
+const port = 3000;
 
-const server = createServer((req, res) => {
-  console.log(req);
+app.get("/", (req, res) => {
+  res.send("Hello World!");
 });
 
-server.listen(5000, () => {
-  console.log("Server is Running!!");
+app.listen(port, () => {
+  console.log(`Example app listening on port ${port}`);
 });
