@@ -1,3 +1,4 @@
+import { Result } from "./../node_modules/@types/pg/index.d";
 import express, {
   type Application,
   type Request,
@@ -50,14 +51,24 @@ app.get("/", (req: Request, res: Response) => {
   });
 });
 
-app.post("/", async (req: Request, res: Response) => {
+app.post("/api/v1/auth/signup", async (req: Request, res: Response) => {
   // console.log(req.body);
   const { name, email, password, role } = req.body;
   // console.log(password);
+
+  const result = await pool.query(
+    `
+    INSERT INTO users (name, email, password, role) VALUES ($1, $2, $3, $4) RETURNING *
+    `,
+    [name, email, password, role],
+  );
+
+  // console.log(result);
+
   res.status(201).json({
     success: true,
     message: "User registered successfully",
-    data: { name, email, role },
+    data: result.rows[0],
   });
 });
 
