@@ -13,10 +13,32 @@ app.use(express.urlencoded({ extended: true }));
 
 const pool = new Pool({
   connectionString:
-    "postgresql://neondb_owner:npg_hxmlgc26zIYs@ep-rough-heart-bio9dmbt.c-5.ap-southeast-1.aws.neon.tech/neondb?sslmode=require&channel_binding=require",
+    "postgresql://neondb_owner:npg_hxmlgc26zIYs@ep-rough-heart-bio9dmbt.c-5.ap-southeast-1.aws.neon.tech/neondb?sslmode=false&channel_binding=require",
 });
 
-console.log(pool);
+const initDB = async () => {
+  try {
+    await pool.query(`
+      CREATE TABLE IF NOT EXISTS users(
+      id SERIAL PRIMARY KEY,
+      name VARCHAR(255) NOT NULL,
+      email VARCHAR(255) UNIQUE NOT NULL,
+      password TEXT NOT NULL,
+
+      role VARCHAR(20) NOT NULL DEFAULT 'attende'
+      CHECK (role IN ('attende', 'organizer')),
+
+      created_at TIMESTAMP DEFAULT NOW(),
+      updated_at TIMESTAMP DEFAULT NOW()
+      );
+      `);
+    console.log("DataBase connected and tables checked suucessfully");
+  } catch (error) {
+    console.log("Database Connection Failed", error);
+  }
+};
+
+initDB();
 
 app.get("/", (req: Request, res: Response) => {
   console.log(req);
